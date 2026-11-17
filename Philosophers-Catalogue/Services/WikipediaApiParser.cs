@@ -23,17 +23,17 @@ public class WikipediaApiParser(IHttpClientFactory httpClientFactory, ILogger<Wi
         "Философские_фразы_и_выражения"
     ];
 
-    public async Task Execute(IJobExecutionContext context)
+    public async ValueTask Execute(IJobExecutionContext context, CancellationToken cancellationToken)
     {
         logger.LogInformation("WikipediaApiParser: Job Execution started.");
 
-        await BuildInitialPageListAsync(context);
+        await BuildInitialPageListAsync(cancellationToken);
 
         if (wikipediaPageQueryInfoList.Count != 0)
             await FetchAndStorePageDetailsAsync(context);
     }
 
-    private async Task BuildInitialPageListAsync(IJobExecutionContext context)
+    private async Task BuildInitialPageListAsync(CancellationToken cancellationToken)
     {
         foreach (var initialCategoryName in Categories)
         {
@@ -72,8 +72,8 @@ public class WikipediaApiParser(IHttpClientFactory httpClientFactory, ILogger<Wi
 
                     try
                     {
-                        await Task.Delay(200, context.CancellationToken); // delay
-                        responseJson = await httpClient.GetStringAsync(requestUrl, context.CancellationToken);
+                        await Task.Delay(200, cancellationToken); // delay
+                        responseJson = await httpClient.GetStringAsync(requestUrl, cancellationToken);
                     }
                     catch (HttpRequestException ex)
                     {

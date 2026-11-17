@@ -44,7 +44,7 @@ builder.Services.AddQuartz(q =>
         .ForJob(jobKey)
         .StartAt(new DateTimeOffset(DateTime.MaxValue))
         .WithSimpleSchedule(b => b
-            .WithIntervalInHours(128)
+            .WithInterval(new TimeSpan(128,0,0))
             .RepeatForever()));
 });
 
@@ -100,7 +100,6 @@ app.MapPost("/logout", async (SignInManager<IdentityUser> signInManager,
         return Results.Ok();
 
     })
-    .WithOpenApi()
     .RequireAuthorization();
 
 await app.RunAsync();

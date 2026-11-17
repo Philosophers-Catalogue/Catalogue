@@ -1,8 +1,8 @@
-from contextlib import asynccontextmanager
-from typing import Dict, List, Optional
 import uuid
-from fastapi import FastAPI, HTTPException
+from contextlib import asynccontextmanager
+
 import numpy as np
+from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 from sentence_transformers import SentenceTransformer
 from sklearn.metrics.pairwise import cosine_similarity
@@ -11,22 +11,22 @@ from sklearn.metrics.pairwise import cosine_similarity
 class BaseItem(BaseModel):
     id: uuid.UUID
     name_en: str
-    description_en: Optional[str] = None
-    wikipedia_id: Optional[int] = None
+    description_en: str | None = None
+    wikipedia_id: int | None = None
 
 
 class Philosopher(BaseItem):
-    bio_en: Optional[str] = None
+    bio_en: str | None = None
 
 
 class Work(BaseItem):
-    publication_year: Optional[int] = None
-    primary_author_id: Optional[uuid.UUID] = None
+    publication_year: int | None = None
+    primary_author_id: uuid.UUID | None = None
 
 
 class CategorySchool(BaseItem):
-    branch_id: Optional[uuid.UUID] = None
-    parent_category_school_id: Optional[uuid.UUID] = None
+    branch_id: uuid.UUID | None = None
+    parent_category_school_id: uuid.UUID | None = None
 
 
 class Notion(BaseItem):
@@ -35,11 +35,11 @@ class Notion(BaseItem):
 
 class RecommendationResponse(BaseModel):
     item: BaseItem
-    recommendations: List[BaseItem]
+    recommendations: list[BaseItem]
 
 
 # --- Хранилище данных и модель BERT ---
-DATA: Dict[str, List[Dict[str, BaseItem]]] = {
+DATA: dict[str, list[dict[str, BaseItem]]] = {
     "philosophers": [],
     "works": [],
     "category_schools": [],
@@ -47,10 +47,10 @@ DATA: Dict[str, List[Dict[str, BaseItem]]] = {
 }
 
 MODEL_NAME = "paraphrase-multilingual-MiniLM-L12-v2"
-BERT_MODEL: Optional[SentenceTransformer] = None
+BERT_MODEL: SentenceTransformer | None = None
 
 # Матрицы эмбеддингов для каждого типа сущности
-EMBEDDING_MATRICES: Dict[str, Optional[np.ndarray]] = {}
+EMBEDDING_MATRICES: dict[str, np.ndarray | None] = {}
 
 
 def load_data():
